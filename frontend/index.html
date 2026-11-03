@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City MultiCare — Bilingual Healthcare Voice AI Receptionist</title>
+  <meta name="description"
+    content="AI-powered bilingual voice appointment scheduling for Indian multi-specialty clinics. Speak in Hindi or English to book in-person consultations with instant Gmail confirmation.">
+  <meta name="keywords"
+    content="Healthcare Voice AI, Doctor Appointment, Hindi Voice Receptionist, ElevenLabs, WebRTC, Clinic Booking">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- Ambient Glow Elements -->
+  <div class="ambient-glow ambient-1"></div>
+  <div class="ambient-glow ambient-2"></div>
+
+  <!-- Safety & Emergency Banner -->
+  <aside class="emergency-banner" id="emergency-banner" aria-label="Medical Emergency Warning">
+    <span class="badge">EMERGENCY NOTICE</span>
+    <span>If you have chest pain, severe bleeding, or acute breathlessness, immediately call <a
+        href="tel:112"><strong>112 (National Emergency Helpline)</strong></a> or visit an emergency room.</span>
+  </aside>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M19 10.5V6c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v4.5c-1.66 0-3 1.34-3 3s1.34 3 3 3V18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-1.5c1.66 0 3-1.34 3-3s-1.34-3-3-3zM11 6h2v3h3v2h-3v3h-2v-3H8v-2h3V6z" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">City MultiCare Clinic</div>
+        <div class="brand-subtitle">
+          <span class="pulse-dot"></span>
+          <span>AI Voice Receptionist (प्रिया) Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <!-- Language Selector -->
+      <div class="lang-toggle" role="group" aria-label="Language Selector">
+        <button id="lang-en-btn" class="lang-btn active" type="button">English</button>
+        <button id="lang-hi-btn" class="lang-btn" type="button">हिन्दी</button>
+      </div>
+
+      <!-- Portal View Toggle -->
+      <button id="portal-switch-btn" class="portal-switch-btn" type="button">
+        <span>⚙️ Staff Portal</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Patient Interface -->
+  <main>
+
+    <!-- Voice Scheduling Hero -->
+    <section class="voice-hero" id="patient-hero">
+
+      <!-- Voice Calling Card -->
+      <div class="voice-card">
+        <div class="voice-card-header">
+          <h1 id="hero-title">Speak with AI Receptionist</h1>
+          <p id="hero-desc">Instantly book an in-person doctor appointment in natural English or Hindi.</p>
+        </div>
+
+        <div class="orb-stage">
+          <div class="voice-orb-wrapper">
+            <div class="orb-pulse-ring"></div>
+            <div class="orb-pulse-ring"></div>
+            <div class="orb-pulse-ring"></div>
+
+            <button id="voice-orb-btn" class="voice-orb-btn" type="button"
+              aria-label="Start Voice Call with AI Receptionist"
+              onclick="window.handleVoiceOrbClick && window.handleVoiceOrbClick(event)">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
+              </svg>
+              <span id="voice-orb-text">Tap to Call</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Waveform Frequency Visualizer -->
+          <div class="audio-waveform" id="audio-waveform" aria-hidden="true">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+
+          <!-- Status Indicator -->
+          <div class="call-status-pill" id="call-status-pill">
+            <span class="indicator"></span>
+            <span id="call-status-text">Ready to connect</span>
+          </div>
+
+          <!-- Active Call Action Buttons -->
+          <div class="call-action-buttons">
+            <button id="interrupt-btn" class="action-btn action-btn-secondary" style="display: none;" type="button"
+              onclick="window.stopSpeakingNow && window.stopSpeakingNow()">
+              ✋ Interrupt
+            </button>
+            <button id="escalate-btn" class="action-btn action-btn-secondary" style="display: none;" type="button"
+              onclick="window.handleEscalation && window.handleEscalation(event)">
+              👤 Human Staff
+            </button>
+            <button id="hangup-btn" class="action-btn action-btn-danger" style="display: none;" type="button"
+              onclick="window.handleHangup && window.handleHangup(event)">
+              📞 End Call
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Transcript & Interaction Stream -->
+      <div class="transcript-card">
+        <div class="transcript-header">
+          <h2>
+            <span>💬 Live Voice Conversation</span>
+          </h2>
+          <span style="font-size: 0.78rem; color: var(--emerald-400); font-weight: 600;">ElevenLabs / WebRTC</span>
+        </div>
+
+        <!-- Temporary Slot Hold Countdown Bar -->
+        <div class="slot-hold-bar" id="slot-hold-bar" style="display: none;">
+          <div>
+            <strong>🔒 Temporary Slot Hold Active</strong>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0;">Reserved exclusively for you while
+              booking.</p>
+          </div>
+          <div class="time" id="hold-timer-text">05:00</div>
+        </div>
+
+        <div class="transcript-body" id="transcript-body" aria-live="polite">
+          <div class="chat-msg agent">
+            <div class="sender">Priya (AI Receptionist)</div>
+            <div class="bubble">
+              Namaste! Tap "Tap to Call" to speak directly with me in English or Hindi, or use the quick topics and chat
+              input below.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Interaction Suggestions -->
+        <div class="quick-chips-row">
+          <button type="button" class="quick-chip"
+            onclick="window.sendQuickMessage && window.sendQuickMessage('I have a high fever and headache')">🤒 Fever &
+            Cold</button>
+          <button type="button" class="quick-chip"
+            onclick="window.sendQuickMessage && window.sendQuickMessage('Need an appointment with a Cardiologist')">❤️
+            Cardiologist (Heart)</button>
+          <button type="button" class="quick-chip"
+            onclick="window.sendQuickMessage && window.sendQuickMessage('Need skin consultation with Dr. Priya Iyer')">✨
+            Dermatology</button>
+          <button type="button" class="quick-chip"
+            onclick="window.sendQuickMessage && window.sendQuickMessage('हाँ, कृपया अपॉइंटमेंट बुक कर दीजिए')">✅ Confirm
+            Slot (हाँ, बुक करें)</button>
+        </div>
+
+        <!-- Interactive Text / Voice Chat Input -->
+        <div class="chat-input-row">
+          <button id="mic-input-btn" class="chat-mic-btn" type="button" aria-label="Speak message" title="Click to speak (बोलिए)"
+            onclick="window.toggleMicInput && window.toggleMicInput()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+          <input type="text" id="chat-input" class="chat-input"
+            placeholder="Speak with Priya or type here (e.g. fever, eye doctor, Dr. Rajesh)..."
+            onkeydown="if(event.key==='Enter') window.sendChatMessage && window.sendChatMessage(event)" />
+          <button id="chat-send-btn" class="chat-send-btn" type="button" aria-label="Send message"
+            onclick="window.sendChatMessage && window.sendChatMessage(event)">
+            <span>Send</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Doctor Directory & Live Availability -->
+    <section class="directory-section" id="directory-section">
+      <div class="section-header">
+        <div>
+          <h2>Doctor Directory & In-Person Consultation Rooms</h2>
+          <p>30+ verified doctors across 10 specialties with room assignments.</p>
+        </div>
+
+        <div class="search-filters">
+          <input type="text" id="doctor-search-input" class="search-input" placeholder="Search doctor, language...">
+          <select id="specialty-filter-select" class="specialty-select" aria-label="Filter by Specialty">
+            <option value="">All Specialties</option>
+            <option value="Cardiology">Cardiology (हृदय रोग)</option>
+            <option value="Dermatology">Dermatology (त्वचा रोग)</option>
+            <option value="Orthopedics">Orthopedics (हड्डी रोग)</option>
+            <option value="Pediatrics">Pediatrics (बाल रोग)</option>
+            <option value="General Medicine">General Medicine (सामान्य चिकित्सा)</option>
+            <option value="Neurology">Neurology (न्यूरोलॉजी)</option>
+            <option value="ENT">ENT (कान, नाक, गला)</option>
+            <option value="Gynecology">Gynecology (स्त्री रोग)</option>
+            <option value="Ophthalmology">Ophthalmology (नेत्र रोग)</option>
+            <option value="Psychiatry">Psychiatry (मनोचिकित्सा)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Doctor Cards Grid -->
+      <div class="doctors-grid" id="doctors-grid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Clinic Staff Operations Portal (Toggled View) -->
+    <section class="staff-view" id="staff-view">
+      <div class="section-header">
+        <div>
+          <h2>Clinic Reception Staff Dashboard</h2>
+          <p>Real-time monitor of voice AI booking sessions, doctor schedules, and Gmail notifications.</p>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="staff-stats-grid">
+        <div class="stat-card">
+          <div class="label">Bookings Handled Today</div>
+          <div class="value" id="stat-bookings">--</div>
+          <div class="trend" id="stat-bookings-trend">↑ Real-Time Database Verified</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Call Sessions</div>
+          <div class="value" id="stat-active-calls">--</div>
+          <div class="trend" style="color: var(--cyan-400);">Browser Audio Gateway</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Emergency Escalations</div>
+          <div class="value" id="stat-escalations">--</div>
+          <div class="trend" style="color: var(--emerald-400);">100% Routed Safely</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Gmail Confirmation Rate</div>
+          <div class="value" id="stat-confirmation-rate">100%</div>
+          <div class="trend">Instant n8n Automation</div>
+        </div>
+      </div>
+
+      <!-- Live Appointments Table -->
+      <div class="staff-table-card">
+        <h3 style="margin-bottom: 16px; font-size: 1.15rem; font-family: 'Outfit';">Today's Appointment Schedule & Room
+          Assignments</h3>
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Specialty</th>
+              <th>Room Number</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="staff-appointments-body">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Booking Confirmation Receipt Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="font-size: 1.2rem; font-family: 'Outfit';">Booking Details</h2>
+        <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="receipt-modal-content">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?t=4.0"></script>
+</body>
+
+</html>

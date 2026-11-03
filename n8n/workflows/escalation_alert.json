@@ -1,0 +1,66 @@
+{
+  "name": "Healthcare Voice AI - Staff Escalation Alert via Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "escalation-alert",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "escalation-alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.body || $input.first().json;\n\nconst callSessionId = data.call_session_id || 'Unknown';\nconst reason = data.reason || 'Patient requested human receptionist or symptom escalation';\nconst patientPhone = data.patient_phone || 'Not provided';\nconst timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });\n\nconst subject = `⚠️ URGENT: Human Escalation Alert - Call ${callSessionId.substring(0, 8)}`;\n\nconst htmlBody = `\n<div style=\"font-family: Arial, sans-serif; max-width: 600px; padding: 20px; border: 2px solid #ef4444; border-radius: 8px;\">\n  <h3 style=\"color: #b91c1c; margin-top: 0;\">🚨 Urgent Staff Handoff Required</h3>\n  <p>A voice session requires human intervention:</p>\n  <ul>\n    <li><strong>Session ID:</strong> ${callSessionId}</li>\n    <li><strong>Reason:</strong> ${reason}</li>\n    <li><strong>Caller Phone:</strong> ${patientPhone}</li>\n    <li><strong>Time (IST):</strong> ${timestamp}</li>\n  </ul>\n  <p>Please review the staff dashboard or contact the patient immediately.</p>\n</div>\n`;\n\nreturn [{\n  json: {\n    to: 'clinic.receptionist@gmail.com',\n    subject: subject,\n    html: htmlBody\n  }\n}];"
+      },
+      "id": "format-alert",
+      "name": "Format Alert Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "send-gmail",
+      "name": "Send Gmail Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Alert Email": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true
+}

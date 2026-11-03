@@ -1,0 +1,72 @@
+{
+  "name": "Healthcare Voice AI - Booking Confirmation via Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booking-confirmed",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "booking-confirmed"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare email body and calendar invite details\nconst data = $input.first().json.body || $input.first().json;\n\nconst patientName = data.patient_name || 'Valued Patient';\nconst doctorName = data.doctor_name || 'Dr. Specialist';\nconst specialty = data.specialty || 'General Consultation';\nconst roomNumber = data.room_number || 'Room 102';\nconst slotTime = data.slot_start_time || 'Scheduled Slot';\nconst clinicName = data.clinic_name || 'City MultiCare Clinic';\nconst clinicAddress = data.clinic_address || '123, MG Road, Bangalore';\nconst clinicPhone = data.clinic_phone || '+91-80-1234-5678';\nconst recipientEmail = data.patient_email || 'patient@example.com';\n\nconst subject = `Confirmed: Your Appointment with ${doctorName} at ${clinicName}`;\n\nconst htmlBody = `\n<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;\">\n  <div style=\"background-color: #0d9488; color: white; padding: 15px; border-radius: 6px 6px 0 0; text-align: center;\">\n    <h2 style=\"margin: 0;\">${clinicName}</h2>\n    <p style=\"margin: 5px 0 0 0; font-size: 14px;\">AI Automated Voice Receptionist Booking</p>\n  </div>\n  \n  <div style=\"padding: 20px; background-color: #ffffff;\">\n    <p>Dear <strong>${patientName}</strong>,</p>\n    <p>Your appointment has been successfully scheduled via our voice assistant.</p>\n    \n    <div style=\"background-color: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 6px; margin: 20px 0;\">\n      <h3 style=\"color: #166534; margin-top: 0;\">Appointment Details</h3>\n      <ul style=\"list-style: none; padding-left: 0; line-height: 1.8;\">\n        <li>👨‍⚕️ <strong>Doctor:</strong> ${doctorName} (${specialty})</li>\n        <li>📅 <strong>Date & Time:</strong> ${slotTime}</li>\n        <li>🚪 <strong>Room Number:</strong> ${roomNumber} (In-Person Consultation)</li>\n        <li>📍 <strong>Location:</strong> ${clinicAddress}</li>\n        <li>📞 <strong>Clinic Contact:</strong> ${clinicPhone}</li>\n      </ul>\n    </div>\n    \n    <p style=\"font-size: 13px; color: #64748b;\">Please arrive 10 minutes prior to your scheduled slot with your government photo ID.</p>\n    <p style=\"font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 10px;\">For emergency medical needs, please immediately dial 112.</p>\n  </div>\n</div>\n`;\n\nreturn [{\n  json: {\n    to: recipientEmail,\n    subject: subject,\n    html: htmlBody,\n    patientName: patientName,\n    doctorName: doctorName\n  }\n}];"
+      },
+      "id": "format-email",
+      "name": "Format Confirmation Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "send-gmail",
+      "name": "Send Gmail Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [680, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail_creds",
+          "name": "Clinic Gmail Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true
+}
